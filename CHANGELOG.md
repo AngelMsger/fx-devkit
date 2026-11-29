@@ -1,7 +1,17 @@
 # Changelog
 
-## Unreleased
+## 0.21.0 (2026-11-29)
 
+- Add opt-in repository workspace-context guide projection (`context` in
+  `manifest/workspace.yaml`, `fx repo context`, and read-only `doctor` drift
+  checks) so coding agents opening standalone or cloud multi-repository sessions
+  can discover canonical hub rules, optional dependency contract carriers and
+  standalone invariants without duplicating hub prose. Update `ask-fx` guidance
+  for cloud multi-repo sessions without `fx`.
+- Add `manifest list` for registered workspace bindings and `manifest show` for
+  the selected source directory, document paths and selection provenance. Reuse
+  workspace discovery and the source resolver used by inspection and writes;
+  preserve existing workspace output and edit previews.
 - Raise the default minimum versions for bitbucket-cli (0.30.1), jenkins-cli (0.15.0), wecom-channel-cli (0.4.4), wecom-chat-cli (0.4.0), gh (2.105.0), sentry (0.50.0), kubectl (1.37.2), lark-cli (1.0.100) and tmeet (1.1.1).
 
 ## 0.20.0 (2026-11-12)

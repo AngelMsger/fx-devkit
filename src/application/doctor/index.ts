@@ -25,6 +25,7 @@ import type { ManifestUpdateCheck } from '../update/manifest.js';
 import type { WorkspaceDeps } from '../workspace/deps.js';
 
 import { checkAgents } from './agents.js';
+import { checkRepoContext } from './context.js';
 import { checkInstallations } from './installations.js';
 import { checkManifest } from './manifest.js';
 import { checkRepos } from './repos.js';
@@ -127,6 +128,7 @@ export class Doctor {
       group('root', () =>
         checkRoot(this.deps, { hosts: this.doctor.skills.hosts, login: this.doctor.login }),
       ),
+      group('context', () => checkRepoContext(this.deps)),
       group('installations', () => checkInstallations(this.doctor.inventory, input.tools)),
       tools,
       login,

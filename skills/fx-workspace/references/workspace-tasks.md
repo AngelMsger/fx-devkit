@@ -140,6 +140,7 @@ existing work-item owner must still follow the user's requested scope.
 | Update selected repositories/resources              | `fx sync --dry-run`; use `--only` to narrow stages                                               |
 | Select repositories or environments                 | `fx repo pick/unpick`; `fx env pick/unpick`                                                      |
 | Inspect one repository and owners                   | `fx repo show <repo>`; `fx member show <name>`                                                   |
+| Check or update repository context guides           | `fx repo context --check`; `fx repo context --dry-run`                                           |
 | Find service diagnostics                            | `fx where <repo> --env <env>`                                                                    |
 | Check tools/access                                  | `fx can <capability-or-tool>`; `fx doctor --tool <tool>`                                         |
 | Inspect repository release criteria                 | `fx release check <repo> --only merge --details`                                                 |
@@ -147,6 +148,7 @@ existing work-item owner must still follow the user's requested scope.
 | Install/update a companion and its Skill            | `fx tool install <tool> --dry-run`; `fx tool update <tool>\|--all --dry-run`                     |
 | Review tool provenance                              | `fx tool history [tool]`; `fx tool inventory`                                                    |
 | Inspect host resources                              | `fx agent skills`; `fx hook list`; `fx mcp list/show`                                            |
+| Find manifest bindings and source paths             | `fx manifest list`; `fx manifest show [--workspace <name>]`                                      |
 | Inspect declarations                                | `fx manifest validate --strict`; `fx manifest explain '<path>'`; `fx manifest providers`         |
 | Edit/render shared facts                            | `fx manifest repo-set`; `fx manifest record-probe`; `fx manifest render --check`                 |
 | Import existing checkouts                           | `fx manifest import <dir> --format json`                                                         |
@@ -222,7 +224,11 @@ detection. `FX_HOME` does not isolate global Skill paths or companion credential
 
 For manifest inspection/editing, explicit `--workspace`/`FX_WORKSPACE` wins over
 source discovery around cwd. An unknown explicit name fails. Inspect the selected
-source before editing. Tool operations use that workspace's merged baseline/patch;
+source with `manifest show` using the edit's selector; its `source_dir` and
+document paths describe the actual target, which may differ from `workspace show`
+inside a standalone source checkout. `manifest list` discovers registered bindings,
+not unregistered directories. See [discovery fields](commands.md#manifest-discovery).
+Tool operations use that workspace's merged baseline/patch;
 `tool install/update` require names or `--all`. Inventory/history span all FX_HOME.
 
 Start hosts at the workspace root. A Skill/hook/MCP projection does not establish

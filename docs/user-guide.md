@@ -191,6 +191,14 @@ Inside a workspace the same commands update the tools the workspace uses, and
 
 ## Find and manage workspaces
 
+The registry names local workspace instances. Each instance binds a manifest
+source and keeps its own source checkout and personal selections; several
+workspaces may use the same source. Manifest documents define shared repositories,
+environments and tools. `repo pick/select` changes your personal selection,
+`repo add` registers a local reference, and `manifest repo-set` edits the local
+shared declaration. Committing, publishing and synchronizing that edit remain
+separate operations.
+
 `fx workspace list` works from any directory, including when no default is set
 or a registered workspace has a missing root or manifest. `fx workspace show <name>`
 reports its identity, source, health and selection context without requiring a
@@ -213,6 +221,42 @@ the same physical directory is not a migration.
 `workspace unregister <name>` ends management while retaining business
 checkouts. Preview lifecycle changes with `--dry-run` and inspect any owned
 resource cleanup or conflict before applying. Foreign files are preserved.
+
+### Find the manifest used by a command
+
+`fx manifest list` lists the bindings in the current `FX_HOME`, one row per
+registered workspace, including missing or invalid sources. It does not scan for
+other manifests or deduplicate workspaces that share a source. `--workspace` does
+not narrow this collection. Registration health comes from `workspace list`;
+it is not a verdict on tool or service readiness.
+
+```sh
+fx manifest list
+fx manifest show
+fx manifest show --workspace work
+fx manifest show --fields source_dir --format json
+```
+
+`manifest show` reports `source` (the registered origin, when known), `source_dir`
+(the local source checkout), `workspace` (or null for an unregistered source),
+and `documents` with each declaration's `kind`, `path` and `present` flag. It
+locates files without validating their contents; use `manifest validate` for that.
+The existing `manifest` field in `workspace list/show` remains the source directory.
+
+The `selection` field explains the same target used by source inspection and edits:
+
+| Selection            | Why this source was chosen                                                                         |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| `explicit_workspace` | `--workspace`, then `FX_WORKSPACE`, selects a registered workspace                                 |
+| `cwd_manifest`       | With no explicit selector, the current directory or an ancestor contains `manifest/workspace.yaml` |
+| `cwd_workspace`      | No nearby source was found; the current directory belongs to a registered workspace                |
+| `default_workspace`  | Neither source nor workspace contains the current directory; the registered default applies        |
+
+An unknown explicit workspace fails instead of falling back. A standalone
+manifest can be inspected without registration, and can differ from the source
+reported by `workspace show`. Before editing, use `manifest show` with the same
+selector as the edit. `manifest repo-set --dry-run` already reports the target
+file in `path`, the before/after values and the changed lines in `preview`.
 
 ## Choose repositories before downloading
 

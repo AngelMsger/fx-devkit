@@ -1,10 +1,9 @@
 // Pin a selected registry identity before a command can refresh or mutate its local resources.
 
 import { DevkitError } from '../../domain/errors.js';
-import { samePath } from '../../domain/path.js';
 import { shellLine } from '../../domain/shell.js';
 import type { Lease, Lock } from '../../ports/lock.js';
-import { resolveManifestDir } from '../manifest/locate.js';
+import { resolveManifestLocation } from '../manifest/locate.js';
 
 import { assertNoWorkspaceOperation } from './health.js';
 import { acquireWorkspaceOperation } from './operation.js';
@@ -19,7 +18,10 @@ export async function beginWorkspaceCommand(
   lock: Lock,
   scope: WriteScope,
 ): Promise<{ lease: Lease; located: Located } | null> {
-  const selected = scope === 'source' ? await sourceIdentity(input) : await resolveWorkspace(input);
+  const selected =
+    scope === 'source'
+      ? (await resolveManifestLocation(input)).workspace
+      : await resolveWorkspace(input);
   if (!selected) return null;
   const before = (await input.config.read()).workspaces?.[selected.name];
   const lease = await acquireWorkspaceOperation(lock, selected.name);
@@ -43,19 +45,4 @@ export async function beginWorkspaceCommand(
     await lease.release();
     throw error;
   }
-}
-
-async function sourceIdentity(input: ResolveInput): Promise<Located | null> {
-  const dir = await resolveManifestDir(input);
-  const registry = (await input.config.read()).workspaces ?? {};
-  for (const name of Object.keys(registry)) {
-    if (samePath(await input.fs.realpath(dir), await input.fs.realpath(input.manifestDirFor(name))))
-      return {
-        name,
-        root: await input.fs.realpath(registry[name]!.root),
-        manifestDir: dir,
-        selection: input.name ? 'explicit' : 'cwd',
-      };
-  }
-  return null;
 }

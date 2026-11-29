@@ -1,7 +1,9 @@
 # 更新日志
 
-## 未发布
+## 0.21.0 (2026-11-29)
 
+- 新增可选的仓库级上下文指南投影（`manifest/workspace.yaml` 的 `context`、`fx repo context` 及只读 `doctor` 漂移检查），让在单仓或云端多仓会话中运行的编码 Agent 无需复制 hub 文档即可发现规范 hub 规则、可选依赖包离线契约载体与独立工作护栏；并更新 `ask-fx` 引导以兼容无 `fx` 的云端多仓环境。
+- 新增 `manifest list` 查询已注册工作区的绑定, 新增 `manifest show` 返回选中的源码目录、声明文件路径和选择依据. 复用工作区查询及源码检查和写入使用的定位器, 保留现有工作区输出和编辑预览.
 - 提高了以下工具的默认最低版本：bitbucket-cli (0.30.1)、jenkins-cli (0.15.0)、wecom-channel-cli (0.4.4)、wecom-chat-cli (0.4.0)、gh (2.105.0)、sentry (0.50.0)、kubectl (1.37.2)、lark-cli (1.0.100) 和 tmeet (1.1.1)。
 
 ## 0.20.0 (2026-11-12)

@@ -68,6 +68,24 @@ describe('workspace discovery and lifecycle', () => {
       registration_status: 'missing',
       source: s.source,
     });
+    expect(s.run(['manifest', 'show']).json()).toMatchObject({
+      workspace: 'alpha',
+      source: s.source,
+      source_dir: manifestDirOf(s.home, 'alpha'),
+      selection: 'default_workspace',
+      documents: expect.arrayContaining([
+        {
+          kind: 'workspace',
+          path: path.join(manifestDirOf(s.home, 'alpha'), 'manifest/workspace.yaml'),
+          present: false,
+        },
+      ]),
+    });
+    expect(s.run(['manifest', 'list']).json()).toMatchObject({
+      items: [
+        { workspace: 'alpha', registration_status: 'missing', error: { code: 'MANIFEST_MISSING' } },
+      ],
+    });
     expect(s.run(['self', 'info']).json()).toMatchObject({
       version: expect.any(String),
       workspace: { name: 'alpha', registration_status: 'missing' },

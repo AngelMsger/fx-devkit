@@ -4,8 +4,150 @@
 
 import * as z from 'zod';
 
+import { scanBoundary } from '../boundary/scan.js';
+import { isPlainRelativePath } from '../path.js';
+
 import { coordinate, minCli, schemaVersion } from './common.schema.js';
 import { serviceSchema } from './service.schema.js';
+
+const safeContextText = z
+  .string()
+  .min(1)
+  .refine(
+    (text) => !/[\x00-\x1f\x7f\u2028\u2029]/u.test(text) && !/<!--|-->/.test(text),
+    'must be single-line text without control characters or HTML comment markers',
+  )
+  .refine(
+    (text) => scanBoundary({ text, policy: 'manifest' }).length === 0,
+    'protected content is not allowed',
+  );
+
+function isRelativeDocPath(value: string): boolean {
+  if (value.trim() !== value || !isPlainRelativePath(value) || /[<>`]/u.test(value)) return false;
+  if (/[\x00\r\n\\]/.test(value)) return false;
+  if (value.startsWith('/') || /^[a-zA-Z]:/.test(value)) return false;
+  const segments = value.split('/');
+  return segments.every((segment) => segment.length > 0 && segment !== '.' && segment !== '..');
+}
+
+function isCanonicalHubUrl(value: string): boolean {
+  if (/[\s()<>\\]/u.test(value)) return false;
+  try {
+    const parsed = new URL(value);
+    return (
+      ['https:', 'http:'].includes(parsed.protocol) &&
+      !!parsed.hostname &&
+      !parsed.username &&
+      !parsed.password &&
+      !parsed.search &&
+      !parsed.hash
+    );
+  } catch {
+    return false;
+  }
+}
+
+const contextDocPath = z
+  .string()
+  .min(1)
+  .refine(isRelativeDocPath, 'must be a clean relative POSIX path without parent traversal');
+
+export const contextCarrierSchema = z
+  .strictObject({
+    name: safeContextText
+      .refine((name) => !name.includes('`'), 'must not contain a backtick')
+      .describe('shared package or module name carrying offline contracts'),
+    locate: safeContextText.describe(
+      'read-only command or path hint resolving the dependency directory on disk',
+    ),
+    doc: contextDocPath.describe('contract document path inside that dependency'),
+  })
+  .describe('optional offline contract carrier distributed through a shared dependency');
+
+export const contextProfileSchema = z
+  .strictObject({
+    covered: z
+      .boolean()
+      .optional()
+      .describe('false opts repositories matching this tag out of workspace-context projection'),
+    role: safeContextText
+      .optional()
+      .describe('one-line role description for repositories matching this tag'),
+    docs: z
+      .array(contextDocPath)
+      .min(1)
+      .optional()
+      .describe('hub-relative entry documents overriding context.hub.docs'),
+    carrier: contextCarrierSchema
+      .optional()
+      .describe('optional offline dependency carrier for repositories matching this tag'),
+    invariants: z
+      .array(safeContextText)
+      .optional()
+      .describe('extra invariant lines appended for repositories matching this tag'),
+  })
+  .describe('tag-scoped defaults for repository workspace-context guides');
+
+export const contextSchema = z
+  .strictObject({
+    enabled: z
+      .boolean()
+      .default(true)
+      .describe('enable workspace-context guide projection into member repositories'),
+    hub: z
+      .strictObject({
+        name: safeContextText
+          .regex(/^[a-zA-Z0-9_][a-zA-Z0-9_.-]*$/u)
+          .describe('manifest repository directory name for sibling discovery'),
+        url: safeContextText
+          .refine(
+            isCanonicalHubUrl,
+            'must be a public HTTP(S) repository link without credentials, query or fragment',
+          )
+          .describe('canonical hub repository URL written into member AGENTS.md pointers'),
+        docs: z
+          .array(contextDocPath)
+          .min(1)
+          .optional()
+          .describe('hub-relative entry documents agents should read; defaults to AGENTS.md'),
+      })
+      .describe('canonical workspace hub repository identity'),
+    invariants: z
+      .array(safeContextText)
+      .optional()
+      .describe('concise cross-repository invariants kept inline for standalone offline work'),
+    profiles: z
+      .record(z.string().min(1), contextProfileSchema)
+      .optional()
+      .describe('per-tag defaults matched against repository tags in declaration order'),
+  })
+  .describe(
+    'repository-level workspace-context guide projection for standalone and cloud sessions',
+  );
+
+export const repoContextSchema = z
+  .strictObject({
+    covered: z
+      .boolean()
+      .optional()
+      .describe('false excludes this repository from workspace-context projection'),
+    role: safeContextText
+      .optional()
+      .describe('one-line role description overriding any matched tag profile'),
+    docs: z
+      .array(contextDocPath)
+      .min(1)
+      .optional()
+      .describe('hub-relative entry documents overriding profile and hub defaults'),
+    carrier: contextCarrierSchema
+      .optional()
+      .describe('offline dependency carrier overriding any matched tag profile'),
+    invariants: z
+      .array(safeContextText)
+      .optional()
+      .describe('extra invariant lines appended for this repository'),
+  })
+  .describe('how this repository deviates from the workspace-context projection policy');
 
 export const providerBinding = z
   .strictObject({
@@ -141,6 +283,7 @@ export const repoSchema = z
       .describe('complete upstream URL, replacing the one derived from host, project and name'),
     obs: repoObs.optional(),
     release: repoRelease.optional(),
+    context: repoContextSchema.optional(),
   })
   .describe('one repository of the workspace');
 
@@ -202,6 +345,7 @@ export const workspaceSchema = z
       .optional()
       .describe('how fx treats the Go modules among the repositories'),
     release: releaseSchema.optional(),
+    context: contextSchema.optional(),
     workflows: z
       .array(z.unknown())
       .optional()

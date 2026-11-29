@@ -22,6 +22,7 @@ export interface ResolvedRepo {
   readonly tags: readonly string[];
   readonly obs?: Repo['obs'];
   readonly release?: Repo['release'];
+  readonly context?: Repo['context'];
   readonly origin: 'shared' | 'local' | 'manifest';
   readonly overridden: readonly Overridable[];
 }
@@ -89,6 +90,7 @@ function resolve(
     tags: repo.tags ?? [],
     ...(repo.obs === undefined ? {} : { obs: repo.obs }),
     ...(repo.release === undefined ? {} : { release: repo.release }),
+    ...(repo.context === undefined ? {} : { context: repo.context }),
     origin,
     overridden,
   };

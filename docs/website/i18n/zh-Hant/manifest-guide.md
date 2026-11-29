@@ -368,3 +368,34 @@ people:
 參照必須指向同一文件中的人員. 空值、`all`、自我參照及任一關係內的循環都會被拒絕. 最終負責人自己的 `leader` 應省略, 不要指向自己. 欄位缺失表示未知, 不代表沒有導師或負責人. 不從其他人的關係推斷本人的關係.
 
 `member show` 和 `member list` 在結構化及人類可讀輸出中均回傳這兩個欄位, 值為人員 ID 或 `null`. 業務篩選與 `--as-of` 不改變這些沒有有效期間的人員事實. 這些欄位需要 fx 0.17.0 或更新版本. 先分發並驗證相容 CLI, 再啟用欄位, 並將 members 和 workspace 文件的 `min_cli` 設為 `0.17.0`. 舊 CLI 在嚴格模式下拒絕這些欄位, 一般讀取則會捨棄它們, 不要提前遷移共用清單.
+
+## 獨立與雲端工作階段的儲存庫上下文指南
+
+當編碼 Agent 在本機 `fx` 工作區之外直接開啟單一或多個儲存庫（例如雲端多儲存庫協作或單獨複製某個儲存庫）時，工作區根目錄派生的 `AGENTS.md` 並不存在。可在 `manifest/workspace.yaml` 中宣告可選的 `context` 設定，為每個受涵蓋儲存庫自身的 `AGENTS.md` 維護一段簡潔的 `<!-- fx:begin workspace-context -->` 指標區塊：
+
+啟用此設定前，請使用 fx 0.21.0 或更新版本，並設定 `min_cli: '0.21.0'`。hub 使用不含憑證、查詢參數或片段的 HTTP(S) 連結。任何符合標籤的排除規則均優先，除非儲存庫明確設定 `covered: true`。
+
+```yaml
+context:
+  hub:
+    name: team-workspace
+    url: https://github.com/example/team-workspace
+    docs:
+      - AGENTS.md
+      - docs/standards.md
+  invariants:
+    - Keep maintained documentation and commits in English.
+  profiles:
+    service:
+      role: service repository in the example workspace
+      carrier:
+        name: example-sdk
+        locate: "go list -m -f '{{.Dir}}' example.com/sdk"
+        doc: docs/contract.md
+    external:
+      covered: false
+```
+
+`context` 預設不啟用且與語言無關。若儲存庫之間沒有共用相依套件，省略 `carrier` 即可；Agent 仍會從同層掛載的 hub 儲存庫或規範 URL 找到團隊規範。可透過標籤 profile 或 `repos[].context` 上的 `covered: false` 排除公開或第三方儲存庫。`context.hub.url` 必須是不含憑證與本機路徑的規範儲存庫 URL；若宣告的 `docs` 在 manifest 來源中不存在，或標籤 profile 重疊或未使用，`fx manifest lint` 會提出警示。
+
+`fx sync`、`fx init`、`fx doctor --fix` 與生命週期 hook 絕不會修改業務儲存庫內的檔案。請使用 `fx doctor` 或 `fx repo context --check` 唯讀檢查漂移，使用 `fx repo context --dry-run` 預覽更新，並使用 `fx repo context` 明確套用。含有未提交變更的儲存庫預設會被略過，僅在刻意更新時才加上 `--include-dirty`。

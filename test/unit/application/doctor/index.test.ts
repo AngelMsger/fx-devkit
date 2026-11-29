@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
 import { describe, expect, it } from 'vitest';
@@ -281,7 +282,16 @@ const check: DoctorInput = {
 
 describe('Doctor', () => {
   it('limits explicit tool checks and repairs to setup without changing host resources', async () => {
-    const s = await stage({ lifecycle: true, yes: true });
+    const s = await stage({
+      lifecycle: true,
+      yes: true,
+      workspace:
+        readFileSync('test/fixtures/manifest/v1-minimal/workspace.yaml', 'utf8') +
+        '\ncontext: {hub: {name: hub, url: https://example.com/hub}}\n',
+    });
+    s.h.git.add(path.join(ROOT, 'fx-example-api'), {
+      remotes: { upstream: 'https://example.com/api.git' },
+    });
     s.h.process.binaries.add('bitbucket-cli');
     const writes = s.h.fs.writes.length;
     const gitCalls = s.h.git.calls.length;
@@ -418,6 +428,7 @@ describe('Doctor', () => {
     expect(out.preparation.scope.stages).toEqual([
       'repos',
       'root',
+      'context',
       'tools',
       'login',
       'agents',
