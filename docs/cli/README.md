@@ -1,6 +1,6 @@
 # fx-devkit command reference
 
-Command syntax for the current source (package version 0.20.0).
+Command syntax for the current source (package version 0.21.0).
 See the [version history](../../CHANGELOG.md) for changes between releases.
 Use `fx <command> --help` for the exact syntax supported by your executable.
 
@@ -26,11 +26,11 @@ Use `fx <command> --help` for the exact syntax supported by your executable.
 | `fx config` | Personal settings in ~/.fx/config.yaml, and carrying them to another machine |
 | `fx env` | Environments: list, show, pick |
 | `fx hook` | Workspace lifecycle hooks: inspect, enable and disable |
-| `fx manifest` | Shared manifest: validate, explain, edit repository fields and record probe evidence |
+| `fx manifest` | Shared manifest: list bindings, locate sources, validate and edit declarations |
 | `fx mcp` | Workspace MCP resources, projections and readiness |
 | `fx member` | People: list them, show who a name refers to |
 | `fx release` | Release checklist: what each repository would release, and whether it is ready |
-| `fx repo` | Repositories: list, show, pick, register, fork, open |
+| `fx repo` | Repositories: list, show, pick, register, fork, open, context |
 | `fx self` | The fx tool itself: info, update |
 | `fx skill` | Bundled fx companion Skill: install, inspect and remove without a workspace |
 | `fx source` | Source contributions: validate selected files and propose a pull request |
@@ -637,6 +637,28 @@ Examples:
 fx manifest validate --strict --format json
 ```
 
+## `fx manifest list`
+
+List manifest bindings for every registered workspace in this FX_HOME, including unavailable sources
+
+Examples:
+
+```bash
+fx manifest list
+```
+
+## `fx manifest show`
+
+Show the manifest source directory, document paths and selection reason used by manifest operations; does not validate contents
+
+Examples:
+
+```bash
+fx manifest show
+fx manifest show --workspace work
+fx manifest show --fields source_dir --format json
+```
+
 ## `fx manifest lint`
 
 Suggest improvements to a valid manifest; never fails
@@ -1070,6 +1092,34 @@ Arguments:
 | Argument | Required | Description |
 |---|---|---|
 | `name` | yes | repository name |
+
+## `fx repo context`
+
+Check or update the managed workspace-context region in member repositories AGENTS.md guides
+
+Arguments:
+
+| Argument | Required | Description |
+|---|---|---|
+| `repo` | no | repository name(s); default: every shared repository in this workspace (variadic) |
+
+Flags:
+
+| Flag | Description |
+|---|---|
+| `--check` | write nothing; fail when any covered repository guide is missing or outdated (default: false) |
+| `--dry-run` | print the plan instead of applying it (default: false) |
+| `--include-dirty` | also update repositories that have uncommitted changes (default: false) |
+| `--tag` | only repositories carrying these tags (repeatable or comma-separated) (repeatable) |
+
+Examples:
+
+```bash
+fx repo context --check
+fx repo context --dry-run
+fx repo context --tag cli
+fx repo context example-api --include-dirty
+```
 
 ## `fx self info`
 

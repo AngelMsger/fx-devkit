@@ -69,6 +69,39 @@ describe('renderRegions', () => {
     expect(out.unknown).toEqual(['legacy']);
   });
 
+  it('ignores marker examples written inside inline code spans or fenced code blocks', () => {
+    const withCodeExamples = [
+      '# Guide',
+      '',
+      'Each repository carries a `<!-- fx:begin workspace-context -->` block.',
+      '',
+      '~~~markdown',
+      '<!-- fx:begin tilde -->',
+      '~~~',
+      '````markdown',
+      '```md',
+      '<!-- fx:begin longer -->',
+      '```',
+      '````',
+      '`` literal ` <!-- fx:begin inline --> ``',
+      '```markdown',
+      '<!-- fx:begin example -->',
+      '```',
+      '',
+      '<!-- fx:begin a -->',
+      'old a',
+      '<!-- fx:end a -->',
+      '',
+    ].join('\n');
+    const out = completeRegions(withCodeExamples, { a: 'new a', b: 'new b' });
+    expect(out.unknown).toEqual([]);
+    expect(out.replaced).toEqual(['a']);
+    expect(out.added).toEqual(['b']);
+    expect(out.text).toContain('`<!-- fx:begin workspace-context -->`');
+    expect(out.text).toContain('new a');
+    expect(out.text).toContain('new b');
+  });
+
   it('starts a new document with every region present and empty', () => {
     expect(REGIONS).not.toContain('rules');
     expect(agentsSkeleton('fx')).not.toContain('fx:begin rules');

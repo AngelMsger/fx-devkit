@@ -3,11 +3,11 @@
     "_catalog_sha256": "683a4aecf239546eb00346b63b9a0300ce7dbf5e47217bc479834a7132102431",
     "docs/user-guide.md": {
       "file": "getting-started.md",
-      "source_sha256": "c50a45b9b5279503a2443ec6e30bfdca3b36c047d7f23b915703d6f82934adc7"
+      "source_sha256": "c8bf4eb220b4ee7bc595219373f8fd8bc78c2dd2cc20dc4ca66f90f83df25391"
     },
     "docs/manifest-guide.md": {
       "file": "manifest-guide.md",
-      "source_sha256": "f91b0a3246e4b69e53a42d31ff574c3756ffd68cc8ad68a5b8920a245e209226"
+      "source_sha256": "2ec379d272f67a4fd95e15bb4f3c4855f95ea1ce1b8f7fa42d9b5369cda16f34"
     },
     "docs/user-privacy.md": {
       "file": "private-manifest.md",
@@ -19,18 +19,18 @@
     },
     "CHANGELOG.md": {
       "file": "changelog.md",
-      "source_sha256": "9f9cd7d086af7220b71f844100802cbcef620d0327c0d65563c4bb0cc8fc2119"
+      "source_sha256": "3d3d4fa1029ec9c0ccd620bdd4db13f1b859fbf50bdaf5edea4a60d001cbf149"
     }
   },
   "zh-Hans": {
     "_catalog_sha256": "683a4aecf239546eb00346b63b9a0300ce7dbf5e47217bc479834a7132102431",
     "docs/user-guide.md": {
       "file": "getting-started.md",
-      "source_sha256": "c50a45b9b5279503a2443ec6e30bfdca3b36c047d7f23b915703d6f82934adc7"
+      "source_sha256": "c8bf4eb220b4ee7bc595219373f8fd8bc78c2dd2cc20dc4ca66f90f83df25391"
     },
     "docs/manifest-guide.md": {
       "file": "manifest-guide.md",
-      "source_sha256": "f91b0a3246e4b69e53a42d31ff574c3756ffd68cc8ad68a5b8920a245e209226"
+      "source_sha256": "2ec379d272f67a4fd95e15bb4f3c4855f95ea1ce1b8f7fa42d9b5369cda16f34"
     },
     "docs/user-privacy.md": {
       "file": "private-manifest.md",
@@ -42,18 +42,18 @@
     },
     "CHANGELOG.md": {
       "file": "changelog.md",
-      "source_sha256": "9f9cd7d086af7220b71f844100802cbcef620d0327c0d65563c4bb0cc8fc2119"
+      "source_sha256": "3d3d4fa1029ec9c0ccd620bdd4db13f1b859fbf50bdaf5edea4a60d001cbf149"
     }
   },
   "zh-Hant": {
     "_catalog_sha256": "683a4aecf239546eb00346b63b9a0300ce7dbf5e47217bc479834a7132102431",
     "docs/user-guide.md": {
       "file": "getting-started.md",
-      "source_sha256": "c50a45b9b5279503a2443ec6e30bfdca3b36c047d7f23b915703d6f82934adc7"
+      "source_sha256": "c8bf4eb220b4ee7bc595219373f8fd8bc78c2dd2cc20dc4ca66f90f83df25391"
     },
     "docs/manifest-guide.md": {
       "file": "manifest-guide.md",
-      "source_sha256": "f91b0a3246e4b69e53a42d31ff574c3756ffd68cc8ad68a5b8920a245e209226"
+      "source_sha256": "2ec379d272f67a4fd95e15bb4f3c4855f95ea1ce1b8f7fa42d9b5369cda16f34"
     },
     "docs/user-privacy.md": {
       "file": "private-manifest.md",
@@ -65,7 +65,7 @@
     },
     "CHANGELOG.md": {
       "file": "changelog.md",
-      "source_sha256": "9f9cd7d086af7220b71f844100802cbcef620d0327c0d65563c4bb0cc8fc2119"
+      "source_sha256": "3d3d4fa1029ec9c0ccd620bdd4db13f1b859fbf50bdaf5edea4a60d001cbf149"
     }
   }
 }

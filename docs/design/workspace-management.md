@@ -25,6 +25,32 @@ is missing. Recovery carries the registered identity and source and quotes paths
 workspace record carries the same `registration_status` and error, or
 `workspace_error` explains why no identity could be selected.
 
+## Manifest discovery
+
+Workspace registrations are the only binding store. `manifest list` projects
+`workspace`, `source`, `source_dir`, `registration_status` and `error` from the
+same discovery used by `workspace list`, retaining its `default_workspace` and
+`selection_error` context. It covers all registrations in this FX_HOME even with
+an explicit workspace selector, and never deduplicates separate source checkouts
+by origin. Existing workspace output keeps its `manifest` field unchanged.
+
+`manifest show` uses the source resolver shared by manifest inspection, edits
+and source-write identity locking. It reports the source directory, associated
+workspace and registered origin (null for an unregistered source), selection
+provenance and document paths/presence from the canonical manifest-file inventory.
+It does not parse declarations, read document contents or require a healthy
+workspace. Content validation stays in `manifest validate`.
+
+Explicit workspace selection wins (`explicit_workspace`); otherwise a nearby
+source wins (`cwd_manifest`), then the containing workspace (`cwd_workspace`),
+then the default (`default_workspace`). A nearby source is associated with a
+registration only when its physical directory matches that registration's
+managed source, not merely its origin or containing business workspace.
+The resolver supplies that same identity to the write lease rather than
+maintaining another source-to-workspace lookup. Source-independent schema and
+explicit-input commands retain their own contracts. Repository edit previews
+keep their existing target `path` and diff; no separate preview resolver is used.
+
 ## Identity operations
 
 All operations support read-only posture and a dry-run plan. Business checkouts,

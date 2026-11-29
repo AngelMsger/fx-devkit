@@ -94,6 +94,7 @@ how to continue after a sign-in or approval, and how to
 | Task                           | Command                                               |
 | ------------------------------ | ----------------------------------------------------- |
 | Find managed workspaces        | `fx workspace list` / `fx workspace show <name>`      |
+| Locate manifest sources        | `fx manifest list` / `fx manifest show`               |
 | Inspect checkouts              | `fx status`                                           |
 | Preview updates                | `fx sync --dry-run`                                   |
 | Replace a repository selection | `fx repo select <name...>` / `fx repo select --all`   |
@@ -104,6 +105,7 @@ how to continue after a sign-in or approval, and how to
 | List capabilities              | `fx can`                                              |
 | Check a capability             | `fx can <capability> --env <environment>`             |
 | Refresh guides and Skills      | `fx sync --only docs,skills`                          |
+| Check or update repo guides    | `fx repo context --check` / `fx repo context`         |
 | Check what is ready to release | `fx release check`                                    |
 | Inspect version history        | `fx repo version <repo>`                              |
 

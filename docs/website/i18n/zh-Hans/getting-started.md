@@ -121,6 +121,8 @@ fx tool update --all   # 更新你已安装的每个配套 CLI，再更新它的
 
 ## 发现和管理工作区 {#find-and-manage-workspaces}
 
+注册表管理本机的 workspace 实例. 每个实例绑定一个 manifest 来源, 保留自己的源码副本和个人选择; 多个 workspace 可以使用同一来源. manifest 定义团队共享的仓库、环境和工具. `repo pick/select` 改变个人选择, `repo add` 登记本地引用, `manifest repo-set` 编辑本地共享声明. 提交、发布和同步这项修改是独立操作.
+
 `fx workspace list` 可在任意目录运行，即使没有默认工作区，或某项注册的根目录、manifest 已缺失。`fx workspace show <name>` 返回身份、来源、健康状态与选择上下文，不要求 manifest 完整。用 `fx status --workspace <name>` 显式选择；未指定时，当前目录所属工作区优先于 `default_workspace`。
 
 ```sh
@@ -133,6 +135,30 @@ fx config set default_workspace work
 目录已移动时，用 `workspace relocate <name> <new-dir>` 更新注册；它不会移动或重新克隆 checkout。用 `workspace rebind <name> --from <source>` 更换 manifest 来源，同时保留工作区身份和个人选择。将同一物理目录注册为第二个名称不等于迁移。
 
 `workspace unregister <name>` 解除托管并保留业务 checkout。先用 `--dry-run` 预览生命周期操作，检查受管资源清理和冲突；外来文件会保留。
+
+### 定位命令使用的 manifest {#find-the-manifest-used-by-a-command}
+
+`fx manifest list` 列出当前 `FX_HOME` 的全部已注册绑定, 每个 workspace 一行, 包括源码缺失或无效的情况. 它不扫描其他 manifest, 也不合并来源相同的 workspace; `--workspace` 不会缩小该集合. 注册状态复用 `workspace list` 的检查, 不表示工具或服务已经就绪.
+
+```sh
+fx manifest list
+fx manifest show
+fx manifest show --workspace work
+fx manifest show --fields source_dir --format json
+```
+
+`manifest show` 返回 `source` (已知的注册来源)、`source_dir` (本地源码目录)、`workspace` (未注册源码为 null), 以及 `documents` 中每份声明的 `kind`、`path` 和 `present`. 它只定位文件, 不校验内容; 内容校验使用 `manifest validate`. `workspace list/show` 现有的 `manifest` 字段继续表示源码目录.
+
+`selection` 说明源码检查和编辑共同使用的目标如何选出:
+
+| Selection            | 选择依据                                                     |
+| -------------------- | ------------------------------------------------------------ |
+| `explicit_workspace` | `--workspace` 优先于 `FX_WORKSPACE`, 显式选择已注册工作区    |
+| `cwd_manifest`       | 没有显式选择时, 当前或祖先目录包含 `manifest/workspace.yaml` |
+| `cwd_workspace`      | 没有发现附近源码, 当前目录属于已注册工作区                   |
+| `default_workspace`  | 当前目录既不在源码内, 也不属于工作区, 使用已注册默认工作区   |
+
+未知的显式 workspace 会报错, 不会回退. 独立 manifest 无需注册即可检查, 因而其目标可能不同于 `workspace show` 返回的源码. 编辑前, 使用与编辑命令相同的选择参数执行 `manifest show`. `manifest repo-set --dry-run` 已在 `path` 返回目标文件, 同时提供修改前后值及 `preview` 中的差异行.
 
 ## 下载前选择仓库 {#choose-repositories-before-downloading}
 

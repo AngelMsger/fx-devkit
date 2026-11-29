@@ -368,3 +368,34 @@ people:
 参照先は同じ文書に存在する人物である必要があります。空の値、`all`、自己参照、それぞれの関係内の循環は拒否されます。最終責任者自身の `leader` は自己参照にせず省略してください。未指定は不明を意味し、メンターや責任者がいないという断定ではありません。他の人物の関係から推測することもありません。
 
 `member show` と `member list` は構造化出力と人間向け出力の両方で、人物 ID または `null` として両フィールドを返します。業務の絞り込みや `--as-of` は、有効期間を持たないこれらの個人情報を変更しません。これらのフィールドには fx 0.17.0 以降が必要です。対応する CLI を配布して検証してから有効にし、members と workspace の `min_cli` を `0.17.0` に設定してください。旧 CLI は厳格モードではこれらのフィールドを拒否し、通常の読み込みでは破棄するため、共有マニフェストを先に移行しないでください。
+
+## スタンドアロンおよびクラウド環境向けのリポジトリコンテキストガイド
+
+ローカルの `fx` ワークスペース外で 1 つ以上のリポジトリを直接開く場合（クラウドのマルチリポジトリ環境や単独クローンなど）、ワークスペースルートに派生される `AGENTS.md` は存在しません。`manifest/workspace.yaml` にオプションの `context` を宣言すると、対象リポジトリ自身の `AGENTS.md` に簡潔な `<!-- fx:begin workspace-context -->` ポインター領域を管理できます。
+
+この設定には fx 0.21.0 以降が必要です。有効にする前に `min_cli: '0.21.0'` を設定してください。hub には認証情報、クエリ、フラグメントを含まない HTTP(S) リンクを使います。一致するタグの除外が優先されますが、リポジトリに `covered: true` を明示すると対象にできます。
+
+```yaml
+context:
+  hub:
+    name: team-workspace
+    url: https://github.com/example/team-workspace
+    docs:
+      - AGENTS.md
+      - docs/standards.md
+  invariants:
+    - Keep maintained documentation and commits in English.
+  profiles:
+    service:
+      role: service repository in the example workspace
+      carrier:
+        name: example-sdk
+        locate: "go list -m -f '{{.Dir}}' example.com/sdk"
+        doc: docs/contract.md
+    external:
+      covered: false
+```
+
+`context` はオプトインかつ言語中立です。共通の依存パッケージがない場合は `carrier` を省略でき、エージェントは並列にマウントされた hub リポジトリまたは正規 URL から規約を発見します。公開リポジトリや外部リポジトリは、タグプロファイルまたは `repos[].context` の `covered: false` で除外できます。`context.hub.url` には認証情報やローカルパスを含まない正規リポジトリ URL が必要で、`fx manifest lint` は manifest ソースに存在しない `docs` パスや、未使用または重複するタグプロファイルを報告します。
+
+`fx sync`、`fx init`、`fx doctor --fix`、およびフックは業務リポジトリのファイルを変更しません。差分は `fx doctor` または `fx repo context --check` で読み取り専用に確認し、`fx repo context --dry-run` でプレビューしてから `fx repo context` で適用します。未コミットの変更があるリポジトリは既定でスキップされ、意図して更新する場合のみ `--include-dirty` を指定します。

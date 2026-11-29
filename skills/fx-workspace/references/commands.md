@@ -53,6 +53,31 @@ Check access before repeating writes. To continue local repository/guide work,
 use `sync --only repos,docs --no-refresh-manifest` in the affected workspace.
 This does not claim the skipped Skill stage is ready or authorize trust changes.
 
+## Manifest discovery
+
+`manifest list` projects the workspace registry into one row per binding:
+`workspace`, `source`, `source_dir`, `registration_status` and `error`. It keeps
+the collection envelope plus `default_workspace` and `selection_error` from
+workspace discovery. It includes unavailable bindings and separate workspaces
+using the same origin, covers all of this FX_HOME even with `--workspace`, and
+does not discover unregistered directories. Registration health is not tool or
+service readiness. Existing workspace records retain `manifest` for the source
+directory; manifest queries use `source_dir`.
+
+`manifest show` returns the actual source selected for source inspection/editing.
+`workspace` and `source` are null when it is unregistered; `source` describes the
+registered origin, while `source_dir` locates the local checkout. `documents`
+contains `{kind, path, present}` for each supported declaration, including absent
+optional files. No document contents are returned or validated.
+`selection` is `explicit_workspace`, `cwd_manifest`, `cwd_workspace` or
+`default_workspace`, in precedence order. Explicit flags override the environment;
+an unknown workspace fails. A nearby source needs no workspace registration.
+
+Use `manifest validate` for content validation and the existing edit preview for
+planned effects. `manifest repo-set --dry-run` returns the target file in `path`,
+before/after values and changed lines in `preview`; use the same workspace selector
+for `show` and the edit. Shared edits remain local until separately published.
+
 ## Shapes of the answering commands
 
 `workspace list/show` resolves registry facts without requiring a valid manifest.
@@ -65,6 +90,14 @@ management; these preserve business checkouts and respect owned-resource cleanup
 explicit scope and follows future shared entries; `--none` stores an empty set.
 `pick/unpick` add or remove individual names. Selection output reports modes
 and next steps; repository selection is separate from downloading via sync.
+
+`repo context` inspects or updates the managed `workspace-context` region in
+covered member repositories' `AGENTS.md` files when `manifest/workspace.yaml`
+declares `context`. `--check` is read-only and exits 11 (`REPO_CONTEXT_STALE`)
+with the full result on stdout when any covered checkout is missing, outdated or
+malformed. Writes honor `--dry-run` and read-only posture, and skip checkouts
+with uncommitted changes unless `--include-dirty` is passed. `doctor` reports
+context drift read-only under the `context` group as advisory warnings.
 
 `status` keeps `{items, has_more}` and adds workspace/root/selection context,
 with `stray_entries` naming root entries that nothing accounts for.

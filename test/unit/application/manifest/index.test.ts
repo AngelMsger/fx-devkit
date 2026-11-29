@@ -7,6 +7,7 @@ import { LintManifest } from '../../../../src/application/manifest/lint.js';
 import {
   locateManifestDir,
   resolveManifestDir,
+  resolveManifestLocation,
 } from '../../../../src/application/manifest/locate.js';
 import { ProvidersManifest } from '../../../../src/application/manifest/providers.js';
 import { SetRepoField } from '../../../../src/application/manifest/set.js';
@@ -84,10 +85,41 @@ describe('resolveManifestDir', () => {
 
   it('honours explicit workspace selection before a nearby manifest and never falls back for unknown names', async () => {
     const selected = { ...input(path.resolve('/w/deep'), workspace('v2-full')), name: 'fx' };
-    expect(await resolveManifestDir(selected)).toBe(manifestDirFor('fx'));
+    expect(await resolveManifestLocation(selected)).toMatchObject({
+      dir: manifestDirFor('fx'),
+      workspace: { name: 'fx' },
+      selection: 'explicit_workspace',
+    });
     await expect(resolveManifestDir({ ...selected, name: 'missing' })).rejects.toMatchObject({
       code: 'WORKSPACE_UNKNOWN',
     });
+  });
+
+  it('associates a managed source with its workspace without falling back to the default', async () => {
+    const source = manifestDirFor('fx');
+    const fs = FakeFs.from({
+      [path.join(source, 'manifest/workspace.yaml')]: fixture('v1-minimal/workspace.yaml'),
+    });
+    const selected = input(path.join(source, 'manifest'), fs);
+    expect(await resolveManifestLocation(selected)).toMatchObject({
+      dir: source,
+      workspace: { name: 'fx', root: path.resolve('/ws/fx') },
+      selection: 'cwd_manifest',
+    });
+    await selected.config.write({
+      default_workspace: 'fx',
+      workspaces: { fx: { root: path.resolve('/ws/fx') } },
+    });
+    expect(
+      await resolveManifestLocation({ ...selected, cwd: path.resolve('/elsewhere') }),
+    ).toMatchObject({ dir: source, workspace: { name: 'fx' }, selection: 'default_workspace' });
+    expect(
+      await resolveManifestLocation({
+        ...selected,
+        cwd: path.resolve('/w'),
+        fs: workspace('v2-full'),
+      }),
+    ).toEqual({ dir: path.resolve('/w'), workspace: null, selection: 'cwd_manifest' });
   });
 });
 

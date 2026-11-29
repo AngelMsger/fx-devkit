@@ -17,6 +17,30 @@ function workspaceFrom(kind: string): string {
 describe('fx manifest', () => {
   it('validates a clean workspace from a nested directory', () => {
     const root = workspaceFrom('v2-full');
+    const shown = fx(
+      ['manifest', 'show', '--format', 'json'],
+      { FX_READ_ONLY: '1' },
+      path.join(root, 'fx-example-api', 'src'),
+    );
+    expect(shown.status, shown.stderr).toBe(0);
+    expect(shown.json()).toMatchObject({
+      workspace: null,
+      source: null,
+      source_dir: realpathSync(root),
+      selection: 'cwd_manifest',
+      documents: expect.arrayContaining([
+        {
+          kind: 'workspace',
+          path: path.join(realpathSync(root), 'manifest/workspace.yaml'),
+          present: true,
+        },
+        {
+          kind: 'harness',
+          path: path.join(realpathSync(root), 'manifest/harness.yaml'),
+          present: false,
+        },
+      ]),
+    });
     const run = fx(
       ['manifest', 'validate', '--strict', '--format', 'json'],
       {},
@@ -33,6 +57,9 @@ describe('fx manifest', () => {
       path.join(root, 'manifest', 'workspace.yaml'),
       readFileSync(path.join(fixtures, 'broken', 'entry.yaml')),
     );
+    const shown = fx(['manifest', 'show', '--fields', 'source_dir', '--format', 'json'], {}, root);
+    expect(shown.status, shown.stderr).toBe(0);
+    expect(shown.json()).toEqual({ source_dir: realpathSync(root) });
     const run = fx(['manifest', 'validate', '--format', 'json'], {}, root);
     expect(run.status).toBe(3);
     expect(run.error().code).toBe('MANIFEST_INVALID');
@@ -72,6 +99,9 @@ describe('fx manifest', () => {
     );
     expect(run.status, run.stderr).toBe(0);
     expect(run.json()).toMatchObject({ ok: true, dir: source });
+    expect(
+      fx(['manifest', 'show', '--format', 'json'], { FX_HOME: home }, root).json(),
+    ).toMatchObject({ workspace: 'w', source_dir: source, selection: 'cwd_workspace' });
   });
 
   it('fails with a not_found error outside any workspace', () => {
@@ -120,7 +150,12 @@ describe('fx manifest', () => {
       root,
     );
     expect(preview.status).toBe(0);
-    expect(preview.json()).toMatchObject({ written: false, before: 'main', after: 'release' });
+    expect(preview.json()).toMatchObject({
+      path: path.join(realpathSync(root), 'manifest/workspace.yaml'),
+      written: false,
+      before: 'main',
+      after: 'release',
+    });
     expect(readFileSync(file, 'utf8')).toBe(original);
 
     expect(
@@ -151,6 +186,46 @@ describe('fx manifest', () => {
       expect.objectContaining({ capability: 'im', provider: 'lark-cli', source: 'explicit' }),
     );
   });
+
+  it('lists separate bindings to the same source even without a default or readable manifests', () => {
+    const home = freshHome();
+    const source = 'https://example.com/team/workspace.git';
+    writeFileSync(
+      path.join(home, 'config.yaml'),
+      JSON.stringify({
+        workspaces: {
+          alpha: { root: freshHome(), source },
+          beta: { root: freshHome(), source },
+        },
+      }),
+    );
+    const run = fx(['manifest', 'list', '--format', 'json'], { FX_HOME: home, FX_READ_ONLY: '1' });
+    expect(run.status, run.stderr).toBe(0);
+    expect(run.json()).toMatchObject({
+      items: [
+        {
+          workspace: 'alpha',
+          source,
+          source_dir: manifestDirOf(home, 'alpha'),
+          registration_status: 'unprepared',
+        },
+        {
+          workspace: 'beta',
+          source,
+          source_dir: manifestDirOf(home, 'beta'),
+          registration_status: 'unprepared',
+        },
+      ],
+      has_more: false,
+      default_workspace: null,
+      selection_error: { code: 'WORKSPACE_NOT_FOUND' },
+    });
+    const human = fx(['manifest', 'list'], { FX_HOME: home });
+    expect(human.status, human.stderr).toBe(0);
+    expect(human.stdout).toContain(manifestDirOf(home, 'alpha'));
+    const empty = fx(['manifest', 'list', '--format', 'json']);
+    expect(empty.json()).toMatchObject({ items: [], has_more: false });
+  });
 });
 
 it.each(['flag', 'environment'])(
@@ -169,6 +244,31 @@ it.each(['flag', 'environment'])(
     const original = readFileSync(localFile, 'utf8');
     const selectors = selector === 'flag' ? ['--workspace', 'selected'] : [];
     const env = { FX_HOME: home, FX_WORKSPACE: selector === 'flag' ? 'missing' : 'selected' };
+    const shown = fx(['manifest', 'show', ...selectors, '--format', 'json'], env, local);
+    expect(shown.status, shown.stderr).toBe(0);
+    expect(shown.json()).toMatchObject({
+      workspace: 'selected',
+      source_dir: source,
+      selection: 'explicit_workspace',
+      documents: expect.arrayContaining([{ kind: 'workspace', path: selectedFile, present: true }]),
+    });
+    const preview = fx(
+      [
+        'manifest',
+        'repo-set',
+        'fx-example-auth',
+        'branch',
+        'release',
+        ...selectors,
+        '--dry-run',
+        '--format',
+        'json',
+      ],
+      env,
+      local,
+    );
+    expect(preview.status, preview.stderr).toBe(0);
+    expect(preview.json()).toMatchObject({ path: selectedFile, written: false });
     const result = fx(
       [
         'manifest',
@@ -203,6 +303,10 @@ it.each(['flag', 'environment'])(
       local,
     );
     expect(unknown.error().code).toBe('WORKSPACE_UNKNOWN');
+    expect(
+      fx(['manifest', 'show', '--workspace', 'missing', '--format', 'json'], env, local).error()
+        .code,
+    ).toBe('WORKSPACE_UNKNOWN');
     expect(readFileSync(localFile, 'utf8')).toBe(original);
   },
 );

@@ -121,6 +121,8 @@ fx tool update --all   # インストール済みのすべての対応 CLI と�
 
 ## ワークスペースの確認と管理 {#find-and-manage-workspaces}
 
+登録簿が管理するのは、このマシンのワークスペースインスタンスです。各インスタンスはマニフェストのソースを結び付け、独自のソース checkout と個人の選択を保持します。複数のワークスペースで同じソースを利用できます。マニフェストは共有リポジトリ、環境、ツールを定義します。`repo pick/select` は個人の選択を変更し、`repo add` はローカル参照を登録し、`manifest repo-set` はローカルにある共有宣言を編集します。その変更のコミット、公開、同期は別の操作です。
+
 `fx workspace list` は任意のディレクトリで使えます。デフォルトが未設定の場合や、登録先のルートまたはマニフェストが失われた場合も利用できます。`fx workspace show <name>` は、マニフェストが正常でなくても、識別情報、ソース、状態、選択の根拠を返します。明示的な選択は `fx status --workspace <name>` を使います。省略時は現在のディレクトリを含むワークスペースが `default_workspace` より優先されます。
 
 ```sh
@@ -133,6 +135,30 @@ fx config set default_workspace work
 ディレクトリを移動済みの場合は `workspace relocate <name> <new-dir>` で登録先を更新します。この操作は checkout を移動したり再クローンしたりしません。マニフェストのソース変更には `workspace rebind <name> --from <source>` を使い、ワークスペースの識別情報と個人の選択を保持します。同じ実体のディレクトリを別名で登録する方法は移行になりません。
 
 `workspace unregister <name>` は業務 checkout を残して管理を解除します。ライフサイクル操作は `--dry-run` でプレビューし、管理対象リソースの削除計画と競合を確認してください。外部で作成されたファイルは保持されます。
+
+### コマンドが使うマニフェストを確認する {#find-the-manifest-used-by-a-command}
+
+`fx manifest list` は現在の `FX_HOME` にある登録済みの結び付けを、ワークスペースごとに 1 行で表示します。ソースが失われている場合や無効な場合も含みます。他のマニフェストを検索せず、同じソースを使うワークスペースをまとめません。`--workspace` もこの一覧を絞り込みません。登録状態は `workspace list` と同じ検査によるもので、ツールやサービスの準備完了を意味しません。
+
+```sh
+fx manifest list
+fx manifest show
+fx manifest show --workspace work
+fx manifest show --fields source_dir --format json
+```
+
+`manifest show` は `source` (既知の登録元)、`source_dir` (ローカルのソース checkout)、`workspace` (未登録ソースでは null)、各宣言の `kind`、`path`、`present` を持つ `documents` を返します。内容を検証せず、ファイルの場所だけを確認します。内容の検証には `manifest validate` を使います。`workspace list/show` の既存の `manifest` フィールドは引き続きソースディレクトリを表します。
+
+`selection` は、ソースの確認と編集が共通で使う対象の選択理由です。
+
+| Selection            | 選択理由                                                                           |
+| -------------------- | ---------------------------------------------------------------------------------- |
+| `explicit_workspace` | `--workspace`、次いで `FX_WORKSPACE` が登録済みワークスペースを指定する            |
+| `cwd_manifest`       | 明示指定がなく、現在または上位のディレクトリに `manifest/workspace.yaml` がある    |
+| `cwd_workspace`      | 近くにソースがなく、現在のディレクトリが登録済みワークスペースに属する             |
+| `default_workspace`  | 現在のディレクトリがソースにもワークスペースにも属さず、登録済みのデフォルトを使う |
+
+明示したワークスペースが不明なら、別の対象に切り替えずにエラーを返します。独立したマニフェストは登録せずに確認できるため、`workspace show` が返すソースと異なる場合があります。編集前に、編集と同じ選択引数で `manifest show` を実行してください。`manifest repo-set --dry-run` は既存の出力で対象ファイルを `path` に、変更前後の値と差分行を `preview` に示します。
 
 ## ダウンロード前のリポジトリ選択 {#choose-repositories-before-downloading}
 

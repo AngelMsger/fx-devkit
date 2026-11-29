@@ -6,6 +6,7 @@ import path from 'node:path';
 import { lintManifest, type LintFinding } from '../../domain/manifest/lint.js';
 import { loadToolsDocument, loadToolsPatchDocument } from '../../domain/manifest/loader.js';
 import { bindPlatforms, type ProviderCatalog } from '../../domain/manifest/providers.js';
+import type { Workspace } from '../../domain/manifest/types.js';
 import { accountCollisions } from '../../domain/members/account-collisions.js';
 import { setupKeyOf } from '../../domain/setup/names.js';
 import type { SetupRecipe } from '../../domain/setup/types.js';
@@ -89,9 +90,36 @@ export class LintManifest {
     });
     return [
       ...documents,
+      ...(await this.contextDocs(input.dir, bundle.workspace.result.doc)),
       ...(members ? accountCollisions(members) : []),
       ...(await this.skills(input.dir)),
     ];
+  }
+
+  private async contextDocs(dir: string, workspace: Workspace): Promise<LintFinding[]> {
+    const context = workspace.context;
+    if (context === undefined) return [];
+    const findings: LintFinding[] = [];
+    const check = async (docPath: string, fieldPath: string): Promise<void> => {
+      if (await this.deps.fs.exists(path.join(dir, docPath))) return;
+      findings.push({
+        kind: 'workspace',
+        code: 'CONTEXT_DOC_MISSING',
+        path: fieldPath,
+        message: `"${docPath}" does not exist in the manifest source directory`,
+      });
+    };
+    for (const [i, doc] of (context.hub.docs ?? ['AGENTS.md']).entries())
+      await check(doc, `context.hub.docs[${i}]`);
+    for (const [name, profile] of Object.entries(context.profiles ?? {})) {
+      for (const [i, doc] of (profile.docs ?? []).entries())
+        await check(doc, `context.profiles.${name}.docs[${i}]`);
+    }
+    for (const [repoIndex, repo] of workspace.repos.entries()) {
+      for (const [i, doc] of (repo.context?.docs ?? []).entries())
+        await check(doc, `repos[${repoIndex}].context.docs[${i}]`);
+    }
+    return findings;
   }
 
   private async skills(dir: string): Promise<LintFinding[]> {

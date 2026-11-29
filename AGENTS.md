@@ -136,6 +136,11 @@ separate checkout under `~/.fx/workspaces/<name>/source`, registered in personal
 configuration. Never run Git at the managed root. Business checkouts retain their
 own branches and histories.
 
+- Manifest discovery is a view of workspace registrations, not another registry.
+  Keep source inspection, editing and write-lease identity on the same resolver;
+  `manifest show` explains that target without parsing document contents. The
+  [workspace contract](docs/design/workspace-management.md#manifest-discovery)
+  owns discovery fields and selection provenance.
 - `sync` never checks out, resets, stashes, rebases or merges user work. It clones
   missing checkouts, fast-forwards eligible clean branches, and reports dirty or
   diverged state. Separate source-contribution ports may prepare controlled commits;
@@ -161,6 +166,12 @@ own branches and histories.
   resources are managed. Preserve foreign files/entries; supported replacement requires
   confirmation and backup. Recheck plans before writing and preserve recovery
   journals rather than guessing through unrecognized state.
+- Opt-in `context` declarations in `manifest/workspace.yaml` project a bounded
+  `workspace-context` region into covered member `AGENTS.md` files only via explicit
+  `fx repo context` invocations (never during `init`, `sync`, `doctor --fix` or hooks).
+  Dirty checkouts are skipped unless `--include-dirty` is passed; `doctor` reports
+  drift read-only as advisory warnings (`required: false`). See
+  [repository context guides](docs/design/repo-context.md).
 - Keep stored schemas aligned with their domain types and preserve each store's
   read/write and compatibility policy. The [personal-store contract](docs/design/runtime.md#personal-stores)
   distinguishes strict configuration inputs from forward-compatible metadata

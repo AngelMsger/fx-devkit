@@ -14,28 +14,90 @@ export interface RenderedRegions {
   readonly added?: readonly string[];
 }
 
-const MARKER = /<!-- fx:begin ([a-z0-9-]+) -->/g;
-const BOUNDARY = /<!-- fx:(begin|end) ([a-z0-9-]+) -->/g;
+interface MarkerMatch {
+  readonly kind: 'begin' | 'end';
+  readonly name: string;
+  readonly start: number;
+  readonly end: number;
+}
+
 const RETIRED = new Set(['rules']);
+
+// Split prose at fenced blocks and paragraph breaks; inline code pairs backtick
+// runs of exactly the same length within each prose segment.
+function scanMarkers(doc: string): MarkerMatch[] {
+  const markers: MarkerMatch[] = [];
+  let start = 0;
+  let fence = '';
+  for (const line of doc.matchAll(/[^\n]*\n|[^\n]+$/g)) {
+    const text = line[0];
+    const delimiter = /^ {0,3}(`{3,}|~{3,})(.*)/.exec(text);
+    if (fence) {
+      if (delimiter && delimiter[1]!.startsWith(fence) && !delimiter[2]!.trim()) {
+        fence = '';
+        start = line.index + text.length;
+      }
+    } else if (delimiter && !(delimiter[1]!.startsWith('`') && delimiter[2]!.includes('`'))) {
+      scanProse(doc.slice(start, line.index), start, markers);
+      fence = delimiter[1]!;
+    } else if (!text.trim()) {
+      scanProse(doc.slice(start, line.index), start, markers);
+      start = line.index + text.length;
+    }
+  }
+  if (!fence) scanProse(doc.slice(start), start, markers);
+  return markers;
+}
+
+function scanProse(text: string, offset: number, out: MarkerMatch[]): void {
+  const tokens = Array.from(text.matchAll(/`+|<!-- fx:(begin|end) ([a-z0-9-]+) -->/g));
+  const following = new Map<number, number>();
+  const pairs = new Map<number, number>();
+  for (let i = tokens.length - 1; i >= 0; i--) {
+    const token = tokens[i]!;
+    if (token[1]) continue;
+    const length = token[0].length;
+    const close = following.get(length);
+    if (close !== undefined) pairs.set(i, close);
+    following.set(length, i);
+  }
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]!;
+    if (!token[1]) {
+      i = pairs.get(i) ?? i;
+      continue;
+    }
+    const start = offset + token.index;
+    out.push({
+      kind: token[1] as 'begin' | 'end',
+      name: token[2]!,
+      start,
+      end: start + token[0].length,
+    });
+  }
+}
+
+export function validateRegions(doc: string): void {
+  const seen = new Set<string>();
+  let opening: string | undefined;
+  for (const marker of scanMarkers(doc)) {
+    if (marker.kind === 'begin') {
+      if (opening !== undefined || seen.has(marker.name)) throw invalidRegions(marker.name);
+      opening = marker.name;
+      seen.add(marker.name);
+    } else {
+      if (opening !== marker.name) throw invalidRegions(marker.name);
+      opening = undefined;
+    }
+  }
+  if (opening !== undefined) throw invalidRegions(opening);
+}
 
 export function completeRegions(
   doc: string,
   regions: Readonly<Record<string, string>>,
 ): RenderedRegions {
-  const seen = new Set<string>();
-  let opening: string | undefined;
-  for (const marker of doc.matchAll(BOUNDARY)) {
-    const name = marker[2]!;
-    if (marker[1] === 'begin') {
-      if (opening !== undefined || seen.has(name)) throw invalidRegions(name);
-      opening = name;
-      seen.add(name);
-    } else {
-      if (opening !== name) throw invalidRegions(name);
-      opening = undefined;
-    }
-  }
-  if (opening !== undefined) throw invalidRegions(opening);
+  validateRegions(doc);
   const rendered = renderRegions(doc, regions);
   const added = rendered.missing;
   const suffix = added.map((name) => region(name, regions[name]!)).join('\n\n');
@@ -47,6 +109,42 @@ export function completeRegions(
     missing: [],
     added,
   };
+}
+
+export interface UpsertedRegion {
+  readonly text: string;
+  readonly state: 'unchanged' | 'updated' | 'inserted';
+}
+
+// Update one fx-owned region in place, or insert it into an existing document
+// without altering prose outside the markers.
+export function upsertRegion(
+  doc: string,
+  name: string,
+  body: string,
+  placement: 'after-title' | 'append' = 'after-title',
+): UpsertedRegion {
+  validateRegions(doc);
+  const newline = doc.includes('\r\n') ? '\r\n' : '\n';
+  const block = region(name, body).replaceAll('\n', newline);
+  validateRegions(block);
+  const markers = scanMarkers(doc);
+  const open = markers.find((m) => m.kind === 'begin' && m.name === name);
+  if (open !== undefined) {
+    const close = markers.find((m) => m.kind === 'end' && m.name === name && m.start >= open.end);
+    if (close === undefined) throw invalidRegions(name);
+    const next = `${doc.slice(0, open.start)}${block}${doc.slice(close.end)}`;
+    return { text: next, state: next === doc ? 'unchanged' : 'updated' };
+  }
+  if (placement === 'append') {
+    const gap = doc ? newline.repeat(doc.endsWith('\n') ? 1 : 2) : '';
+    return { text: doc + gap + block + newline, state: 'inserted' };
+  }
+  const title = /^(?:(?:<!--[\s\S]*?-->|[ \t]*)\r?\n)*# [^\r\n]+(?:\r?\n|$)/.exec(doc)?.[0] ?? '';
+  const rest = doc.slice(title.length);
+  const before = title ? title + (title.endsWith('\n') ? newline : newline + newline) : '';
+  const after = rest && !rest.startsWith(newline) ? newline + newline : newline;
+  return { text: before + block + after + rest, state: 'inserted' };
 }
 
 function invalidRegions(name: string): DevkitError {
@@ -65,14 +163,18 @@ export function renderRegions(
   doc: string,
   regions: Readonly<Record<string, string>>,
 ): RenderedRegions {
-  const present = [...doc.matchAll(MARKER)].map((m) => m[1] ?? '');
+  const present = scanMarkers(doc)
+    .filter((marker) => marker.kind === 'begin')
+    .map((marker) => marker.name);
   const replaced: string[] = [];
   let text = removeRetired(doc);
   for (const [name, body] of Object.entries(regions)) {
-    const from = text.indexOf(begin(name));
-    const to = text.indexOf(end(name), from);
-    if (from === -1 || to === -1) continue;
-    text = `${text.slice(0, from + begin(name).length)}\n${body.trim()}\n${text.slice(to)}`;
+    const markers = scanMarkers(text);
+    const open = markers.find((m) => m.kind === 'begin' && m.name === name);
+    if (open === undefined) continue;
+    const close = markers.find((m) => m.kind === 'end' && m.name === name && m.start >= open.end);
+    if (close === undefined) continue;
+    text = `${text.slice(0, open.end)}\n${body.trim()}\n${text.slice(close.start)}`;
     replaced.push(name);
   }
   return {
@@ -86,11 +188,11 @@ export function renderRegions(
 // Only an unambiguous top-level pair is removable. A nested or malformed
 // block may contain human-owned markers, so leave that whole block alone.
 function removeRetired(doc: string): string {
-  const stack: RegExpExecArray[] = [];
+  const stack: MarkerMatch[] = [];
   const spans: { readonly start: number; readonly end: number }[] = [];
   let nested = false;
-  for (const marker of doc.matchAll(BOUNDARY)) {
-    if (marker[1] === 'begin') {
+  for (const marker of scanMarkers(doc)) {
+    if (marker.kind === 'begin') {
       if (stack.length === 0) nested = false;
       else nested = true;
       stack.push(marker);
@@ -98,8 +200,8 @@ function removeRetired(doc: string): string {
     }
     const opening = stack.pop();
     if (opening === undefined || stack.length > 0 || nested) continue;
-    if (opening[2] === marker[2] && RETIRED.has(opening[2] ?? ''))
-      spans.push({ start: opening.index, end: marker.index + marker[0].length });
+    if (opening.name === marker.name && RETIRED.has(opening.name))
+      spans.push({ start: opening.start, end: marker.end });
   }
   let text = doc;
   for (const span of spans.reverse()) text = text.slice(0, span.start) + text.slice(span.end);

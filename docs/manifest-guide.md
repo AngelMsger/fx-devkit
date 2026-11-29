@@ -565,3 +565,48 @@ before enabling them, and set `min_cli: '0.17.0'` in both the members and
 workspace documents.
 Older readers reject these fields in strict mode or discard them in normal reads;
 do not migrate a shared manifest first.
+
+## Repository context guides for standalone and cloud sessions
+
+When coding agents open one or more repositories outside a local `fx` workspace
+(such as a cloud multi-repository session or a standalone clone), the derived
+root `AGENTS.md` is not present. Declare an optional `context` block in
+`manifest/workspace.yaml` to maintain a concise `<!-- fx:begin workspace-context -->`
+pointer region in each covered repository's own `AGENTS.md`:
+
+Use fx 0.21.0 or later and set `min_cli: '0.21.0'` before enabling this block. Use an HTTP(S) hub link without credentials, a query or a fragment. An exclusion on any matching tag takes precedence unless the repository explicitly sets `covered: true`.
+
+```yaml
+context:
+  hub:
+    name: team-workspace
+    url: https://github.com/example/team-workspace
+    docs:
+      - AGENTS.md
+      - docs/standards.md
+  invariants:
+    - Keep maintained documentation and commits in English.
+  profiles:
+    service:
+      role: service repository in the example workspace
+      carrier:
+        name: example-sdk
+        locate: "go list -m -f '{{.Dir}}' example.com/sdk"
+        doc: docs/contract.md
+    external:
+      covered: false
+```
+
+`context` is opt-in and language-neutral. Omit `carrier` when repositories share
+no common package; agents still discover the hub when it is mounted as a sibling
+repository or through its canonical URL. Exclude public or third-party
+repositories with `covered: false` on a tag profile or on `repos[].context`.
+`context.hub.url` must be a canonical repository URL without credentials or
+local paths, and `fx manifest lint` warns if declared `docs` paths are absent
+from the manifest source or if tag profiles overlap or go unused.
+
+`fx sync`, `fx init`, `fx doctor --fix` and hooks never edit files inside
+business repositories. Inspect drift with `fx doctor` or
+`fx repo context --check`, preview updates with `fx repo context --dry-run`, and
+apply them with `fx repo context`. Uncommitted repositories are skipped by
+default; pass `--include-dirty` only when you intentionally want to update them.

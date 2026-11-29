@@ -48,6 +48,7 @@ workflow. It is separate from the read-only ports used by platform diagnostics.
 | [Runtime and commands](runtime.md)                  | Output, configuration, trust and process lifetimes                 |
 | [Workspace identity](workspace-management.md)       | Registry discovery, relocation, source rebinding and owned cleanup |
 | [Root layout](root-layout.md)                       | The workbench, accounted root entries and stray reporting          |
+| [Repository context guides](repo-context.md)        | Opt-in member `AGENTS.md` pointers for standalone and cloud work   |
 | [Initialization and selection](init-selection.md)   | Scope modes, first-clone selection and truthful source previews    |
 | [Repository status](status-recovery.md)             | Uncommitted work and live code-host readability                    |
 | [Setup and readiness](setup.md)                     | Manifest and selector validation, step identities and evidence     |

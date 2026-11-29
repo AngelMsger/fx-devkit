@@ -32,11 +32,13 @@ import LoginCommand from './login.js';
 import ManifestExplain from './manifest/explain.js';
 import ManifestImport from './manifest/import.js';
 import ManifestLint from './manifest/lint.js';
+import ManifestList from './manifest/list.js';
 import ManifestProviders from './manifest/providers.js';
 import ManifestRecordProbe from './manifest/record-probe.js';
 import ManifestRender from './manifest/render.js';
 import ManifestRepoSet from './manifest/repo-set.js';
 import ManifestSchema from './manifest/schema.js';
+import ManifestShow from './manifest/show.js';
 import ManifestValidate from './manifest/validate.js';
 import McpList from './mcp/list.js';
 import McpShow from './mcp/show.js';
@@ -45,6 +47,7 @@ import MemberSelectors from './member/selectors.js';
 import MemberShow from './member/show.js';
 import ReleaseCheckCommand from './release/check.js';
 import RepoAdd from './repo/add.js';
+import RepoContext from './repo/context.js';
 import RepoFork from './repo/fork.js';
 import RepoList from './repo/list.js';
 import RepoOpen from './repo/open.js';
@@ -112,6 +115,7 @@ const CANONICAL_COMMANDS = {
   'repo:remove': RepoRemove,
   'repo:fork': RepoFork,
   'repo:open': RepoOpen,
+  'repo:context': RepoContext,
   'env:list': EnvList,
   'env:show': EnvShow,
   'env:select': EnvSelect,
@@ -137,6 +141,8 @@ const CANONICAL_COMMANDS = {
   'member:show': MemberShow,
   'member:selectors': MemberSelectors,
   'manifest:validate': ManifestValidate,
+  'manifest:list': ManifestList,
+  'manifest:show': ManifestShow,
   'manifest:lint': ManifestLint,
   'manifest:explain': ManifestExplain,
   'manifest:schema': ManifestSchema,

@@ -368,3 +368,34 @@ people:
 引用必须指向同一文档中的人员. 空值、`all`、自指和任一种关系内的循环均会被拒绝. 最终负责人自己的 `leader` 应省略, 不要指向自己. 字段缺失表示未知, 不代表没有导师或负责人. 不从其他人的关系推断本人的关系.
 
 `member show` 和 `member list` 在结构化及人类可读输出中均返回这两个字段, 值为人员 ID 或 `null`. 业务筛选及 `--as-of` 不改变这些没有有效期的人员事实. 这些字段需要 fx 0.17.0 或更高版本. 先分发并验证兼容 CLI, 再启用字段, 并将 members 和 workspace 文档的 `min_cli` 设为 `0.17.0`. 旧 CLI 在严格模式下拒绝这些字段, 普通读取则会丢弃它们, 不要提前迁移共享清单.
+
+## 独立与云端会话的仓库上下文指南
+
+当编码 Agent 在本地 `fx` 工作区之外直接打开单个或多个仓库（例如云端多仓协作会话或单独克隆某个仓库）时，工作区根目录派生的 `AGENTS.md` 并不存在。可以在 `manifest/workspace.yaml` 中声明可选的 `context` 配置，为每个受覆盖仓库自己的 `AGENTS.md` 维护一段简洁的 `<!-- fx:begin workspace-context -->` 指针区域：
+
+启用此配置前，请使用 fx 0.21.0 或更高版本，并设置 `min_cli: '0.21.0'`。hub 使用无凭据、查询参数或片段的 HTTP(S) 链接。任何匹配标签的排除规则均优先，除非仓库显式设置 `covered: true`。
+
+```yaml
+context:
+  hub:
+    name: team-workspace
+    url: https://github.com/example/team-workspace
+    docs:
+      - AGENTS.md
+      - docs/standards.md
+  invariants:
+    - Keep maintained documentation and commits in English.
+  profiles:
+    service:
+      role: service repository in the example workspace
+      carrier:
+        name: example-sdk
+        locate: "go list -m -f '{{.Dir}}' example.com/sdk"
+        doc: docs/contract.md
+    external:
+      covered: false
+```
+
+`context` 默认不启用且与语言无关。如果仓库之间没有共享依赖包，省略 `carrier` 即可；Agent 仍会在同级挂载的 hub 仓库或规范 URL 中发现团队规范。可通过标签 profile 或 `repos[].context` 上的 `covered: false` 排除公开仓库或第三方仓库。`context.hub.url` 必须是不含凭据和本地路径的规范仓库 URL；如果声明的 `docs` 在 manifest 源中不存在，或标签 profile 存在重叠或未使用，`fx manifest lint` 会给出提示。
+
+`fx sync`、`fx init`、`fx doctor --fix` 和生命周期 hook 绝不会修改业务仓库内的文件。可使用 `fx doctor` 或 `fx repo context --check` 只读检查漂移，用 `fx repo context --dry-run` 预览变更，用 `fx repo context` 显式写入。包含未提交改动的仓库默认会被跳过，仅在明确需要时传入 `--include-dirty`。

@@ -91,6 +91,35 @@ function lintWorkspace(doc: Workspace, ownedRepos: readonly string[] | undefined
         );
     }
   }
+  findings.push(...lintContext(doc));
+  return findings;
+}
+
+function lintContext(doc: Workspace): LintFinding[] {
+  const context = doc.context;
+  if (context?.profiles === undefined) return [];
+  const findings: LintFinding[] = [];
+  const usedProfiles = new Set<string>();
+  doc.repos.forEach((repo, i) => {
+    const matched = (repo.tags ?? []).filter((tag) => context.profiles?.[tag] !== undefined);
+    for (const tag of matched) usedProfiles.add(tag);
+    if (matched.length > 1)
+      findings.push({
+        kind: 'workspace',
+        code: 'CONTEXT_PROFILE_AMBIGUOUS',
+        path: `repos[${i}].tags`,
+        message: `matches multiple context profiles (${matched.join(', ')}); any excluded profile opts the repository out unless explicitly included; "${matched[0]}" supplies other defaults`,
+      });
+  });
+  for (const name of Object.keys(context.profiles)) {
+    if (!usedProfiles.has(name))
+      findings.push({
+        kind: 'workspace',
+        code: 'CONTEXT_PROFILE_UNUSED',
+        path: `context.profiles.${name}`,
+        message: 'declared but no repository carries this tag',
+      });
+  }
   return findings;
 }
 
