@@ -7,7 +7,7 @@
     },
     "docs/manifest-guide.md": {
       "file": "manifest-guide.md",
-      "source_sha256": "2ec379d272f67a4fd95e15bb4f3c4855f95ea1ce1b8f7fa42d9b5369cda16f34"
+      "source_sha256": "54eebc0f4a3b9fd25879d125be28608433735a11cd04fcc590a72c516c913e26"
     },
     "docs/user-privacy.md": {
       "file": "private-manifest.md",
@@ -19,7 +19,7 @@
     },
     "CHANGELOG.md": {
       "file": "changelog.md",
-      "source_sha256": "3d3d4fa1029ec9c0ccd620bdd4db13f1b859fbf50bdaf5edea4a60d001cbf149"
+      "source_sha256": "0b78f4e0f8761a8347e64937284d4d266a44b5a52857e88303720f886b817b9b"
     }
   },
   "zh-Hans": {
@@ -30,7 +30,7 @@
     },
     "docs/manifest-guide.md": {
       "file": "manifest-guide.md",
-      "source_sha256": "2ec379d272f67a4fd95e15bb4f3c4855f95ea1ce1b8f7fa42d9b5369cda16f34"
+      "source_sha256": "54eebc0f4a3b9fd25879d125be28608433735a11cd04fcc590a72c516c913e26"
     },
     "docs/user-privacy.md": {
       "file": "private-manifest.md",
@@ -42,7 +42,7 @@
     },
     "CHANGELOG.md": {
       "file": "changelog.md",
-      "source_sha256": "3d3d4fa1029ec9c0ccd620bdd4db13f1b859fbf50bdaf5edea4a60d001cbf149"
+      "source_sha256": "0b78f4e0f8761a8347e64937284d4d266a44b5a52857e88303720f886b817b9b"
     }
   },
   "zh-Hant": {
@@ -53,7 +53,7 @@
     },
     "docs/manifest-guide.md": {
       "file": "manifest-guide.md",
-      "source_sha256": "2ec379d272f67a4fd95e15bb4f3c4855f95ea1ce1b8f7fa42d9b5369cda16f34"
+      "source_sha256": "54eebc0f4a3b9fd25879d125be28608433735a11cd04fcc590a72c516c913e26"
     },
     "docs/user-privacy.md": {
       "file": "private-manifest.md",
@@ -65,7 +65,7 @@
     },
     "CHANGELOG.md": {
       "file": "changelog.md",
-      "source_sha256": "3d3d4fa1029ec9c0ccd620bdd4db13f1b859fbf50bdaf5edea4a60d001cbf149"
+      "source_sha256": "0b78f4e0f8761a8347e64937284d4d266a44b5a52857e88303720f886b817b9b"
     }
   }
 }

@@ -1,5 +1,9 @@
 # 更新日志
 
+## 0.21.1 (2026-12-20)
+
+- 提高了 9 个 agent-clis 配套 CLI 的默认最低版本：bitbucket-cli (0.32.0)、confluence-cli (0.25.2)、jenkins-cli (0.15.2)、openobserve-cli (0.19.2)、prometheus-cli (0.6.2)、jira-cli (0.11.2)、wecom-calendar-cli (0.7.2)、wecom-channel-cli (0.8.2) 和 wecom-chat-cli (0.6.1)，使缺少活跃 Freedesktop Secret Service 守护进程的 Linux 与 WSL 环境通过 `agent-cli-kit v0.10.0` 自动回退到 `0600` 凭据文件。
+
 ## 0.21.0 (2026-11-29)
 
 - 新增可选的仓库级上下文指南投影（`manifest/workspace.yaml` 的 `context`、`fx repo context` 及只读 `doctor` 漂移检查），让在单仓或云端多仓会话中运行的编码 Agent 无需复制 hub 文档即可发现规范 hub 规则、可选依赖包离线契约载体与独立工作护栏；并更新 `ask-fx` 引导以兼容无 `fx` 的云端多仓环境。

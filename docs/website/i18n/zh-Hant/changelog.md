@@ -1,5 +1,9 @@
 # 更新日誌
 
+## 0.21.1 (2026-12-20)
+
+- 提高了 9 個 agent-clis 配套 CLI 的預設最低版本：bitbucket-cli (0.32.0)、confluence-cli (0.25.2)、jenkins-cli (0.15.2)、openobserve-cli (0.19.2)、prometheus-cli (0.6.2)、jira-cli (0.11.2)、wecom-calendar-cli (0.7.2)、wecom-channel-cli (0.8.2) 和 wecom-chat-cli (0.6.1)，使缺少運作中 Freedesktop Secret Service 常駐程式的 Linux 與 WSL 環境透過 `agent-cli-kit v0.10.0` 自動回退至 `0600` 憑證檔案。
+
 ## 0.21.0 (2026-11-29)
 
 - 新增可選的儲存庫級上下文指南投影（`manifest/workspace.yaml` 的 `context`、`fx repo context` 與唯讀 `doctor` 漂移檢查），讓在單一儲存庫或雲端多儲存庫工作階段中的編碼 Agent 不必複製 hub 文件即可發現規範 hub 規則、可選相依套件離線契約載體與獨立工作護欄；並更新 `ask-fx` 引導以相容無 `fx` 的雲端多儲存庫環境。
