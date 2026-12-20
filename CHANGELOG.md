@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.21.1 (2026-12-20)
+
+- Raise the default minimum versions for the nine agent-clis companions — bitbucket-cli (0.32.0), confluence-cli (0.25.2), jenkins-cli (0.15.2), openobserve-cli (0.19.2), prometheus-cli (0.6.2), jira-cli (0.11.2), wecom-calendar-cli (0.7.2), wecom-channel-cli (0.8.2) and wecom-chat-cli (0.6.1) — so Linux and WSL hosts without an active Freedesktop Secret Service daemon automatically fall back to `0600` credential files via `agent-cli-kit v0.10.0`.
+
 ## 0.21.0 (2026-11-29)
 
 - Add opt-in repository workspace-context guide projection (`context` in

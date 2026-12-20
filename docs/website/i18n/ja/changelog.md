@@ -1,5 +1,9 @@
 # 変更履歴
 
+## 0.21.1 (2026-12-20)
+
+- 9 つの agent-clis コンパニオン CLI — bitbucket-cli (0.32.0)、confluence-cli (0.25.2)、jenkins-cli (0.15.2)、openobserve-cli (0.19.2)、prometheus-cli (0.6.2)、jira-cli (0.11.2)、wecom-calendar-cli (0.7.2)、wecom-channel-cli (0.8.2)、wecom-chat-cli (0.6.1) — の既定の最低バージョンを引き上げました。これにより、Freedesktop Secret Service デーモンが動作していない Linux / WSL 環境でも `agent-cli-kit v0.10.0` を通じて `0600` 資格情報ファイルへ自動的にフォールバックします。
+
 ## 0.21.0 (2026-11-29)
 
 - スタンドアロンおよびクラウドのマルチリポジトリ環境向けに、オプトインのリポジトリコンテキストガイド投影（`manifest/workspace.yaml` の `context`、`fx repo context`、読み取り専用の `doctor` 差分検査）を追加しました。hub の本文を複製せずに正規の規約、任意の依存パッケージ契約キャリア、独立作業時の不変条件を発見できます。また `fx` が未導入のクラウドマルチリポジトリ環境向けに `ask-fx` 案内を更新しました。
