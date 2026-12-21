@@ -1,5 +1,10 @@
 # 変更履歴
 
+## 0.21.2 (2026-12-21)
+
+- `agent-cli-kit v0.10.1` の認証情報に関する修正を取り込むため、9 つの連携 CLI の既定の最小バージョンを引き上げました。新規のヘッドレスアカウントは引き続きファイルを利用できます。設定ディレクトリを共有するセッションで記録済みのキーチェーンにアクセスできない場合は、認証情報の置き換えやログアウトが完了していないことを通知します。
+- 新しい最小バージョンは bitbucket-cli 0.33.1、confluence-cli 0.25.3、jenkins-cli 0.15.3、jira-cli 0.11.3、openobserve-cli 0.19.3、prometheus-cli 0.6.3、wecom-calendar-cli 0.7.3、wecom-channel-cli 0.8.3、wecom-chat-cli 0.6.2 です。
+
 ## 0.21.1 (2026-12-20)
 
 - 9 つの agent-clis コンパニオン CLI — bitbucket-cli (0.32.0)、confluence-cli (0.25.2)、jenkins-cli (0.15.2)、openobserve-cli (0.19.2)、prometheus-cli (0.6.2)、jira-cli (0.11.2)、wecom-calendar-cli (0.7.2)、wecom-channel-cli (0.8.2)、wecom-chat-cli (0.6.1) — の既定の最低バージョンを引き上げました。これにより、Freedesktop Secret Service デーモンが動作していない Linux / WSL 環境でも `agent-cli-kit v0.10.0` を通じて `0600` 資格情報ファイルへ自動的にフォールバックします。

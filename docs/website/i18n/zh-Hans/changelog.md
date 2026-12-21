@@ -1,5 +1,10 @@
 # 更新日志
 
+## 0.21.2 (2026-12-21)
+
+- 提高九个配套 CLI 的默认最低版本，采用 `agent-cli-kit v0.10.1` 的凭据修复。全新的无头账户仍可使用文件存储。共享配置目录的会话无法访问已记录的钥匙串时，会明确报告凭据替换或登出未完成。
+- 新的最低版本为 bitbucket-cli 0.33.1、confluence-cli 0.25.3、jenkins-cli 0.15.3、jira-cli 0.11.3、openobserve-cli 0.19.3、prometheus-cli 0.6.3、wecom-calendar-cli 0.7.3、wecom-channel-cli 0.8.3、wecom-chat-cli 0.6.2。
+
 ## 0.21.1 (2026-12-20)
 
 - 提高了 9 个 agent-clis 配套 CLI 的默认最低版本：bitbucket-cli (0.32.0)、confluence-cli (0.25.2)、jenkins-cli (0.15.2)、openobserve-cli (0.19.2)、prometheus-cli (0.6.2)、jira-cli (0.11.2)、wecom-calendar-cli (0.7.2)、wecom-channel-cli (0.8.2) 和 wecom-chat-cli (0.6.1)，使缺少活跃 Freedesktop Secret Service 守护进程的 Linux 与 WSL 环境通过 `agent-cli-kit v0.10.0` 自动回退到 `0600` 凭据文件。
